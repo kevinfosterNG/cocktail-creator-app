@@ -1,5 +1,5 @@
-import { ingredients, garnishes, recipes, judge, nextRecipe } from './rules.mjs';
-import { renderScene } from './scene.js';
+import { ingredients, garnishes, judge, nextRecipe } from './rules.mjs';
+import { garnishArt, renderScene } from './scene.js';
 
 const el = id => document.getElementById(id);
 const names = new Map([...ingredients, ...garnishes].map(item => [item.id, item.name]));
@@ -7,6 +7,17 @@ const shelves = new Map(ingredients.map(item => [item.id, item.category]));
 const rushLength = 90_000;
 let mode, recipe, score, customer, selected, garnish, technique, peek, correction, deadline, timer, finished;
 const techniqueButtons = [...el('techniques').querySelectorAll('button')];
+const orderKey = 'velvet-hour.last-order';
+
+function pickOrder() {
+  let previous = recipe?.name;
+  if (!previous) {
+    try { previous = sessionStorage.getItem(orderKey); } catch { /* Storage may be disabled. */ }
+  }
+  const order = nextRecipe(previous);
+  try { sessionStorage.setItem(orderKey, order.name); } catch { /* The in-memory order still prevents repeats. */ }
+  return order;
+}
 
 function emptyGlass() {
   selected = [];
@@ -18,7 +29,7 @@ function emptyGlass() {
 function start(nextMode) {
   clearInterval(timer);
   mode = nextMode;
-  recipe = mode === 'easy' ? recipes[0] : nextRecipe();
+  recipe = pickOrder();
   score = 0;
   customer = 0;
   peek = false;
@@ -105,7 +116,7 @@ function drawNote() {
 }
 
 function draw() {
-  renderScene(el('scene'), { ingredients, garnishes, selected, garnish, customer, order:recipe.name,
+  renderScene(el('scene'), { ingredients, garnishes, selected, garnish, customer, order:recipe.name, orderLine:recipe.orderLine,
     onIngredient: id => updateGlass(() => {
       selected = selected.includes(id) ? selected.filter(item => item !== id) : [...selected, id];
     }),
@@ -117,7 +128,10 @@ function draw() {
   el('glass').textContent = [...selected.map(id => names.get(id)), names.get(garnish), technique].filter(Boolean).join(' · ') || 'Choose bottles and a garnish from the bar.';
   const preview = document.querySelector('.drink-preview');
   preview.style.setProperty('--level', Math.min(82, selected.length * 24) + '%');
-  preview.dataset.garnish = garnish || '';
+  if (preview.dataset.garnish !== (garnish || '')) {
+    preview.dataset.garnish = garnish || '';
+    preview.querySelector('i').innerHTML = garnish ? garnishArt(names.get(garnish)) : '';
+  }
   drawNote();
 }
 
@@ -131,7 +145,7 @@ function serve() {
   } else {
     if (answer.correct) score++;
     el('message').textContent = recipe.name + ' — ' + (answer.correct ? '“Just what I ordered!”' : answer.feedback + ' No point this order.');
-    recipe = nextRecipe(recipe);
+    recipe = pickOrder();
     customer++;
     emptyGlass();
     peek = false;

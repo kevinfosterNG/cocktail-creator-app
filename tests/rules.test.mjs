@@ -6,7 +6,7 @@ test('the full menu uses every bottle and fits the three shelf categories', () =
   const categories = ['Spirits', 'Liqueurs & aperitifs', 'Mixers'];
   const shelf = ingredients.map(item => item.id);
   assert.equal(new Set(shelf).size, shelf.length);
-  assert.ok(recipes.length >= 20);
+  assert.ok(recipes.length >= 30);
   assert.equal(new Set(recipes.map(recipe => recipe.name)).size, recipes.length);
   assert.deepEqual(new Set(recipes.flatMap(recipe => recipe.ingredients)), new Set(shelf));
   assert.deepEqual(new Set(ingredients.map(item => item.category)), new Set(categories));
@@ -18,12 +18,26 @@ test('the full menu uses every bottle and fits the three shelf categories', () =
 test('every order can be filled from the shelf in any ingredient order', () => {
   const bottles = ingredients.map(item => item.id);
   const counter = garnishes.map(item => item.id);
+  assert.deepEqual(new Set(recipes.map(recipe => recipe.garnish)), new Set(counter));
   for (const recipe of recipes) {
     assert.ok(recipe.ingredients.every(id => bottles.includes(id)));
     assert.ok(counter.includes(recipe.garnish));
     assert.ok(['Shake', 'Stir', 'Build'].includes(recipe.technique));
     assert.ok(judge(recipe, [...recipe.ingredients].reverse(), recipe.garnish, recipe.technique).correct);
   }
+});
+
+test('the same vodka martini build is scored according to the customer’s technique', () => {
+  const regular = recipes.find(recipe => recipe.name === 'Vodka Martini');
+  const bond = recipes.find(recipe => recipe.name === 'Bond-style Vodka Martini');
+  const bottles = ['vodka', 'dry-vermouth'];
+  const olive = 'green-olive';
+  assert.match(regular.orderLine, /stir/i);
+  assert.match(bond.orderLine, /shaken/i);
+  assert.ok(judge(regular, bottles, olive, 'Stir').correct);
+  assert.ok(judge(bond, bottles, olive, 'Shake').correct);
+  assert.equal(judge(regular, bottles, olive, 'Shake').correct, false);
+  assert.equal(judge(bond, bottles, olive, 'Stir').correct, false);
 });
 
 test('each individual mismatch fails service and identifies a correction', () => {

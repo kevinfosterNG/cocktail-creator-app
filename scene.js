@@ -36,18 +36,20 @@ function bottleArt(i, name) {
     <text x="28" y="80.5" fill="${dark}" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="14">${initial}</text>`);
 }
 
-function garnishArt(name) {
+export function garnishArt(name) {
   const key = name.toLowerCase();
   let art;
   if (/cherr|berr/.test(key)) {
-    art = '<path d="M19 28Q24 12 34 8c-4 8-2 15 3 22" fill="none" stroke="#88905b" stroke-width="2.8"/><ellipse cx="18" cy="31" rx="10" ry="9" fill="#982f42"/><ellipse cx="37" cy="33" rx="9" ry="8" fill="#b1464e"/><path d="M12 28q2-4 5-3m16 6q1-3 4-3" stroke="#e7a5a1" stroke-width="2.5" fill="none"/>';
+    art = '<path d="M19 27Q22 14 34 6c-3 9-1 16 3 24" fill="none" stroke="#a2ae6c" stroke-width="2.5"/><path d="M29 12q-10-1-12-7 9-2 12 7Z" fill="#7eaa67"/><path d="M18 23q-9-4-11 6-2 9 8 12 10 2 14-7 4-9-5-12Z" fill="#a02e45" stroke="#5d2b32"/><path d="M36 26q-8-4-11 4-3 8 6 12 9 3 14-4 5-10-3-13Z" fill="#ce4d55" stroke="#712e36"/><path d="M11 30q0-4 4-5m15 7q1-4 4-4" stroke="#f5bb9f" stroke-width="2.7" stroke-linecap="round" fill="none"/>';
   } else if (/olive/.test(key)) {
-    art = '<path d="M5 41 48 8" stroke="#ebc68b" stroke-width="2.6"/><ellipse cx="22" cy="29" rx="14" ry="10" transform="rotate(-32 22 29)" fill="#92904c"/><ellipse cx="36" cy="19" rx="12" ry="9" transform="rotate(-32 36 19)" fill="#a4a467"/><ellipse cx="41" cy="15" rx="4" ry="3" fill="#bb6448"/>';
+    art = '<path d="M5 41 48 8" stroke="#ebc68b" stroke-width="2.8"/><ellipse cx="25" cy="26" rx="17" ry="12" transform="rotate(-32 25 26)" fill="#879353" stroke="#505638" stroke-width="1.5"/><path d="M14 26q0-6 8-9" fill="none" stroke="#cbcf8a" stroke-width="3" stroke-linecap="round"/><ellipse cx="35" cy="20" rx="5.8" ry="4.7" transform="rotate(-32 35 20)" fill="#647243"/><ellipse cx="35" cy="20" rx="3.5" ry="2.8" transform="rotate(-32 35 20)" fill="#c76549"/><circle cx="47" cy="9" r="2.8" fill="#ddb56f"/>';
   } else if (/mint|basil|herb|rosemary/.test(key)) {
-    art='<path d="M22 43q6-15 10-30" fill="none" stroke="#759368" stroke-width="2"/><path d="M26 34Q8 34 8 17q17-2 18 17Zm2-7Q25 9 40 6q4 14-12 21Zm-3 10q6-16 20-13-1 12-20 13Z" fill="#83a173" stroke="#3d644c"/><path d="m13 21 12 12m5-9 7-13" stroke="#b2be84"/>';
+    art='<path d="M21 43q7-11 11-28" fill="none" stroke="#a0ba7c" stroke-width="2.6"/><path d="m26 32-7-1-1-2-5-1 1-2-5-3 1-2-4-5q15-3 20 16Z" fill="#6da780" stroke="#375848"/><path d="m28 26-1-7 2-1 1-5 2 1 3-5 2 1 4-5q6 15-13 21Z" fill="#9bbf81" stroke="#406e52"/><path d="M24 38q7-17 24-14l-4 4 1 2-5 2v2l-6 1v2Z" fill="#66a37c" stroke="#365f4b"/><path d="m11 19 13 11m6-7 8-11m-11 23 15-8" fill="none" stroke="#c9d59a" stroke-width="1.3"/>';
   } else if (/wheel/.test(key)) {
     art='<circle cx="27" cy="24" r="19" fill="#82984c" stroke="#493e27"/><circle cx="27" cy="24" r="16" fill="#bfd074" stroke="#edefb1" stroke-width="2"/><path d="m27 8 0 32m-16-16h32m-27-11 22 22m0-22L16 35" fill="none" stroke="#f0edac" stroke-width="1.8"/><circle cx="27" cy="24" r="2" fill="#efebac"/>';
-  } else if (/peel|twist/.test(key)) {
+  } else if (/twist/.test(key)) {
+    art='<g transform="rotate(-18 27 24)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M35 5c-17-4-23 6-7 10 17 4 11 12-4 13-14 1-14 10-4 13" stroke="#8b6636" stroke-width="7"/><path d="M35 4c-17-4-23 6-7 10 17 4 11 12-4 13-14 1-14 10-4 13" stroke="#f5cd53" stroke-width="5.5"/><path d="M34 3c-10-2-15 0-15 3m16 13c1 3-3 5-11 6m-10 9c0 2 2 4 5 5" stroke="#fff3a5" stroke-width="1.7"/></g>';
+  } else if (/peel/.test(key)) {
     const c = /orange/.test(key) ? '#ed993a' : '#e6c45c';
     art=`<path d="M9 36q-6-12 10-16t18-9q2-3-1-4 12 4 5 12-4 5-20 9-12 3-8 10Z" fill="${c}" stroke="#ac723d"/><path d="M12 37q-3-8 10-11t17-9" fill="none" stroke="#ffe3a3" stroke-width="2"/>`;
   } else {
@@ -180,6 +182,7 @@ function buildScene(root, state) {
     </div><div class="vh-counter"><div class="vh-rail" role="group" aria-label="Bartop garnishes"></div></div>`;
   const rack = root.querySelector('.vh-rack');
   const rail = root.querySelector('.vh-rail');
+  rail.classList.toggle('vh-rail-expanded', state.garnishes.length > 4);
   const bottles = new Map();
   const garnishes = new Map();
   const scene = { bottles, garnishes, guest: root.querySelector('.vh-guest'), bubble: root.querySelector('.vh-order span'), customer: undefined, state };
@@ -220,5 +223,6 @@ export function renderScene(root, state) {
     scene.customer = state.customer;
   }
   const article = /^[aeiou]/i.test(state.order) ? 'An' : 'A';
-  scene.bubble.textContent = state.order ? `${article} ${state.order}, please.` : '';
+  scene.bubble.parentElement.classList.toggle('vh-order-detail', Boolean(state.orderLine));
+  scene.bubble.textContent = state.orderLine || (state.order ? `${article} ${state.order}, please.` : '');
 }
