@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171910">
+  <title>The Velvet Hour · Bartender Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171910'/%3E%3Cpath d='M5 7h22L16 19zM16 19v7m-6 0h12' stroke='%23edd29c' fill='none' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./scene.css">
+</head>
+<body>
+  <main>
+    <header class="mast"><div class="brand"><span class="brand-icon" aria-hidden="true">♢</span><h1>The Velvet Hour</h1></div><div class="modes" role="group" aria-label="Shift mode"><button id="easy" aria-pressed="true">Easy</button><button id="rush" aria-pressed="false">Rush</button></div></header>
+    <div class="status"><div><span class="lamp"></span><strong id="shift">Easy shift</strong></div><div class="metrics"><span id="clock-wrap" hidden>Time <b id="clock">1:30</b></span><span>Served <b id="score">00</b></span></div></div>
+    <div class="layout"><section class="station" aria-label="Bar station">
+      <div id="scene"></div>
+      <div class="mix"><div class="mix-top"><div class="mix-title"><span class="drink-preview" aria-hidden="true"><i></i></span><h2>Mixing station</h2></div><button class="clear" id="clear">Clear glass</button></div>
+      <p id="glass">Choose bottles and a garnish from the bar.</p>
+      <div class="actions"><div id="techniques" role="group" aria-label="Mixing technique"><button>Shake</button><button>Stir</button><button>Build</button></div><button id="serve">Serve drink <span aria-hidden="true">✦</span></button></div></div>
+    </section>
+    <aside class="pad" aria-label="Waiter’s notebook"><div class="rings" aria-hidden="true"></div><div class="paper"><div class="note-head"><span>Waiter’s notebook</span><span id="ticket"></span></div><div id="note"></div></div></aside></div>
+    <p id="message" role="status" aria-live="polite"></p>
+    <dialog id="summary"><h2>Shift complete</h2><p id="result"></p><button id="again">Play Rush again</button><button id="practice">Practice in Easy</button></dialog>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body></html>
