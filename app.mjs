@@ -3,6 +3,7 @@ import { renderScene } from './scene.js';
 
 const el = id => document.getElementById(id);
 const names = new Map([...ingredients, ...garnishes].map(item => [item.id, item.name]));
+const shelves = new Map(ingredients.map(item => [item.id, item.category]));
 const rushLength = 90_000;
 let mode, recipe, score, customer, selected, garnish, technique, peek, correction, deadline, timer, finished;
 const techniqueButtons = [...el('techniques').querySelectorAll('button')];
@@ -76,12 +77,16 @@ function drawNote() {
     const marker = add('span', complete ? '✓' : '□', row, 'mark');
     marker.setAttribute('aria-label', complete ? 'selected' : 'needed');
     row.append(label);
+    return row;
   }
   add('h2', recipe.name);
   if (mode === 'easy' || peek) {
     add('h3', 'Ingredients');
     const list = add('ul', '');
-    for (const id of recipe.ingredients) entry(list, names.get(id), selected.includes(id), 'li');
+    for (const id of recipe.ingredients) {
+      const row = entry(list, names.get(id), selected.includes(id), 'li');
+      add('small', shelves.get(id), row, 'shelf-hint');
+    }
     add('h3', 'Garnish');
     entry(note, names.get(recipe.garnish), garnish === recipe.garnish, 'p');
     add('h3', 'Technique');

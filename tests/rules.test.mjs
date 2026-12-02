@@ -2,6 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { garnishes, ingredients, judge, nextRecipe, recipes } from '../rules.mjs';
 
+test('the full menu uses every bottle and fits the three shelf categories', () => {
+  const categories = ['Spirits', 'Liqueurs & aperitifs', 'Mixers'];
+  const shelf = ingredients.map(item => item.id);
+  assert.equal(new Set(shelf).size, shelf.length);
+  assert.ok(recipes.length >= 20);
+  assert.equal(new Set(recipes.map(recipe => recipe.name)).size, recipes.length);
+  assert.deepEqual(new Set(recipes.flatMap(recipe => recipe.ingredients)), new Set(shelf));
+  assert.deepEqual(new Set(ingredients.map(item => item.category)), new Set(categories));
+  for (const category of categories) {
+    assert.ok(ingredients.filter(item => item.category === category).length <= 10);
+  }
+});
+
 test('every order can be filled from the shelf in any ingredient order', () => {
   const bottles = ingredients.map(item => item.id);
   const counter = garnishes.map(item => item.id);

@@ -1,4 +1,5 @@
 const scenes = new WeakMap();
+let rackCount = 0;
 
 const palette = [
   ["#75a58a", "#284c40"], ["#9dd0d4", "#446d7a"],
@@ -89,6 +90,87 @@ function lampArt() {
   return svg('0 0 120 91', '<path d="M59 0v44m3-44v44" stroke="#95805b" stroke-width="1.6"/><path d="M53 42q6-7 13 0l3 7H50Z" fill="#92754c"/><path d="M15 68q8-20 40-23h9q33 4 41 23l-7 7H23Z" fill="#8a6341" stroke="#624a33" stroke-width="2"/><path d="M20 68q18-18 39-20-10 9-12 20Zm32 0q2-15 8-20 6 6 8 20Zm21 0q-3-13-10-20 22 5 36 20Z" fill="#d7b37a"/><ellipse cx="60" cy="71" rx="42" ry="5" fill="#f7d892"/><ellipse cx="60" cy="73" rx="9" ry="6" fill="#fff1c3"/>');
 }
 
+function addShelves(rack, ingredients, addBottle) {
+  const groups = new Map();
+  ingredients.forEach((item, index) => {
+    const category = item.category || 'Bottles';
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push({ item, index });
+  });
+
+  const sections = [];
+  for (const [category, entries] of groups) {
+    for (let offset = 0; offset < entries.length; offset += 10) {
+      const name = entries.length <= 10 ? category : `${category} ${1 + offset / 10}`;
+      sections.push({ name, entries: entries.slice(offset, offset + 10) });
+    }
+  }
+
+  const multiple = sections.length > 1;
+  const crown = rack.querySelector('.vh-rack-crown');
+  const rackId = 'vh-rack-' + (++rackCount);
+  let current;
+  if (multiple) {
+    crown.replaceChildren();
+    crown.className = 'vh-tabs';
+    crown.removeAttribute('aria-hidden');
+    crown.setAttribute('role', 'tablist');
+    crown.setAttribute('aria-label', 'Bottle categories');
+  }
+  function activate(section) {
+    if (current) {
+      current.panel.hidden = true;
+      current.tab.tabIndex = -1;
+      current.tab.setAttribute('aria-selected', 'false');
+    }
+    section.panel.hidden = false;
+    section.tab.tabIndex = 0;
+    section.tab.setAttribute('aria-selected', 'true');
+    current = section;
+  }
+  sections.forEach((section, i) => {
+    const panel = document.createElement('div');
+    panel.className = 'vh-shelves';
+    section.panel = panel;
+    rack.append(panel);
+    if (multiple) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = rackId + '-tab-' + i;
+      tab.dataset.category = section.name;
+      tab.textContent = section.name;
+      tab.setAttribute('role', 'tab');
+      tab.tabIndex = -1;
+      tab.setAttribute('aria-selected', 'false');
+      panel.id = rackId + '-shelves-' + i;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.hidden = true;
+      tab.setAttribute('aria-controls', panel.id);
+      section.tab = tab;
+      tab.addEventListener('click', () => activate(section));
+      tab.addEventListener('keydown', event => {
+        const targets = { ArrowLeft: (i + sections.length - 1) % sections.length,
+          ArrowRight: (i + 1) % sections.length, Home: 0, End: sections.length - 1 };
+        if (!Object.hasOwn(targets, event.key)) return;
+        event.preventDefault();
+        const destination = sections[targets[event.key]];
+        activate(destination);
+        destination.tab.focus();
+      });
+      crown.append(tab);
+    }
+    const split = Math.ceil(section.entries.length / 2);
+    [section.entries.slice(0, split), section.entries.slice(split)].forEach(row => {
+      const shelf = document.createElement('div');
+      shelf.className = 'vh-shelf';
+      panel.append(shelf);
+      row.forEach(({ item, index }) => addBottle(shelf, item, index));
+    });
+  });
+  if (multiple) activate(sections[0]);
+}
+
 function buildScene(root, state) {
   root.classList.add('vh-scene');
   root.innerHTML = `<div class="vh-room">
@@ -106,6 +188,7 @@ function buildScene(root, state) {
     btn.type = 'button';
     btn.className = isBottle ? 'vh-bottle' : 'vh-garnish';
     btn.dataset[isBottle ? 'ingredient' : 'garnish'] = item.id;
+    btn.setAttribute('aria-label', item.name);
     btn.innerHTML = (isBottle ? bottleArt(index, item.name) : garnishArt(item.name)) + '<span></span>';
     btn.lastElementChild.textContent = item.name;
     btn.addEventListener('click', () => {
@@ -115,13 +198,7 @@ function buildScene(root, state) {
     container.append(btn);
     (isBottle ? bottles : garnishes).set(item.id, btn);
   }
-  const split = Math.ceil(state.ingredients.length / 2);
-  [state.ingredients.slice(0,split), state.ingredients.slice(split)].forEach((items, row) => {
-    const shelf = document.createElement('div');
-    shelf.className = 'vh-shelf';
-    rack.append(shelf);
-    items.forEach((item, i) => addControl(shelf, item, row * split + i, true));
-  });
+  addShelves(rack, state.ingredients, (shelf, item, index) => addControl(shelf, item, index, true));
   state.garnishes.forEach((item, i) => addControl(rail, item, i, false));
   scene.catalog = catalogKey(state);
   scenes.set(root, scene);
